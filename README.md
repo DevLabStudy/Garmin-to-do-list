@@ -13,14 +13,12 @@ Keep your tasks on your wrist. Tasks shows your to-do list at a glance, lets you
 
 ## How to add tasks
 
-Watches don't have a keyboard, so you enter your tasks on your phone:
+Open the Tasks app, select **Add task**, and enter the title using the watch keyboard or text picker.
+Tasks can also be prepared on the phone through the app settings: open Garmin Connect or Connect IQ,
+then go to your watch > Connect IQ apps > Tasks > Settings and edit the Task fields.
 
-1. Open the Garmin Connect or Connect IQ app on your phone.
-2. Go to your watch > Connect IQ apps > Tasks > Settings.
-3. Type your tasks in the "Task" fields and optional details in the "Note" fields.
-4. Save and sync your watch. Your list updates after the sync.
-
-Your "done" marks are stored on the watch. Clearing a task from the settings removes it from the list.
+Done marks and newly added tasks are stored on the watch. Hold a task on the details screen to delete it.
+**Clear done** removes all completed tasks.
 
 ## Free to use
 

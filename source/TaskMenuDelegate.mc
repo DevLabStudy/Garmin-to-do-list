@@ -10,6 +10,16 @@ class TaskMenuDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
 
+        if (id == :add) {
+            if (WatchUi has :TextPicker) {
+                WatchUi.pushView(
+                    new WatchUi.TextPicker(""),
+                    new TaskTextPickerDelegate(),
+                    WatchUi.SLIDE_DOWN
+                );
+            }
+            return;
+        }
         if (id == :clear) {
             TaskList.clearDone();
             WatchUi.switchToView(TaskList.buildMenu(), new TaskMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);

@@ -15,7 +15,7 @@ class TaskDetailView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
+        var cx = (w / 2).toNumber();
         var maxW = (w * 0.66).toNumber();
         var bottom = (h * 0.62).toNumber();
         var y = (h * 0.16).toNumber();
@@ -58,13 +58,13 @@ class TaskDetailView extends WatchUi.View {
 
         // Podpowiedź
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
-        var hint = WatchUi.loadResource(Rez.Strings.Hint) as String;
+        var hint = WatchUi.loadResource(Rez.Strings.HintDelete) as String;
         dc.drawText(cx, (h * 0.84).toNumber(), Graphics.FONT_XTINY,
-            fitText(dc, hint, Graphics.FONT_XTINY, w * 0.9), Graphics.TEXT_JUSTIFY_CENTER);
+            fitText(dc, hint, Graphics.FONT_XTINY, (w * 0.9).toNumber()), Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Zawijanie tekstu po słowach
-    private function wrapText(dc as Dc, text as String, font, maxW as Number, maxLines as Number) as Array<String> {
+    private function wrapText(dc as Dc, text as String, font as FontDefinition, maxW as Number, maxLines as Number) as Array<String> {
         var lines = [] as Array<String>;
         if (maxW <= 0 || maxLines <= 0) {
             return lines;
@@ -83,8 +83,14 @@ class TaskDetailView extends WatchUi.View {
                         break;
                     }
                 }
-                lines.add(fitText(dc, word, font, maxW));
-                if (i < words.size() - 1 || lines.size() >= maxLines) {
+
+                var remaining = word;
+                while (remaining.length() > 0 && lines.size() < maxLines) {
+                    var chunkLength = fittingPrefixLength(dc, remaining, font, maxW);
+                    lines.add(remaining.substring(0, chunkLength) as String);
+                    remaining = remaining.substring(chunkLength, null) as String;
+                }
+                if (remaining.length() > 0 || i < words.size() - 1) {
                     truncated = true;
                     break;
                 }
@@ -116,7 +122,19 @@ class TaskDetailView extends WatchUi.View {
         return lines;
     }
 
-    private function fitText(dc as Dc, text as String, font, maxW as Number) as String {
+    private function fittingPrefixLength(dc as Dc, text as String, font as FontDefinition, maxW as Number) as Number {
+        var length = 0;
+        while (length < text.length()) {
+            var candidate = text.substring(0, length + 1) as String;
+            if (dc.getTextWidthInPixels(candidate, font) > maxW && length > 0) {
+                break;
+            }
+            length++;
+        }
+        return length > 0 ? length : 1;
+    }
+
+    private function fitText(dc as Dc, text as String, font as FontDefinition, maxW as Number) as String {
         if (maxW <= 0 || text.length() == 0) {
             return "";
         }
@@ -143,7 +161,7 @@ class TaskDetailView extends WatchUi.View {
         var len = text.length();
         var start = 0;
         for (var i = 0; i <= len; i++) {
-            if (i == len || text.substring(i, i + 1).equals(" ")) {
+            if (i == len || isWhitespace(text.substring(i, i + 1) as String)) {
                 if (i > start) {
                     out.add(text.substring(start, i) as String);
                 }
@@ -151,5 +169,10 @@ class TaskDetailView extends WatchUi.View {
             }
         }
         return out;
+    }
+
+    private function isWhitespace(character as String) as Boolean {
+        return character.equals(" ") || character.equals("\t") ||
+            character.equals("\n") || character.equals("\r");
     }
 }

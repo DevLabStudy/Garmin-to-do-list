@@ -6,6 +6,9 @@
     <string id="Todo">To do</string>
     <string id="ClearDone">Clear done</string>
     <string id="Hint">Tap or Select</string>
+    <string id="HintDelete">Tap: done  Hold: delete</string>
+    <string id="AddTask">Add task</string>
+    <string id="AddHint">Type on your watch</string>
     <string id="Support">Free app. Support the author (optional)</string>
     <string id="Task1">Task 1</string>
     <string id="Note1">Note 1</string>

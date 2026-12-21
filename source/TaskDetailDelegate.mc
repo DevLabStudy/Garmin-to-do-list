@@ -26,4 +26,11 @@ class TaskDetailDelegate extends WatchUi.BehaviorDelegate {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         return true;
     }
+
+    function onHold(evt as WatchUi.ClickEvent) as Boolean {
+        TaskList.deleteTask(_task[:id] as String);
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        WatchUi.switchToView(TaskList.buildMenu(), new TaskMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        return true;
+    }
 }

@@ -14,6 +14,7 @@ class TasksApp extends Application.AppBase {
 
     // Wywoływane po zmianie zadań/notatek w ustawieniach w telefonie
     function onSettingsChanged() as Void {
+        TaskList.syncSettings();
         WatchUi.switchToView(TaskList.buildMenu(), new TaskMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
     }
 }
