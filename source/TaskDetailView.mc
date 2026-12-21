@@ -17,7 +17,7 @@ class TaskDetailView extends WatchUi.View {
         var h = dc.getHeight();
         var cx = w / 2;
         var maxW = (w * 0.66).toNumber();
-        var bottom = (h * 0.68).toNumber();
+        var bottom = (h * 0.62).toNumber();
         var y = (h * 0.16).toNumber();
 
         var title = _task[:title] as String;
@@ -30,7 +30,7 @@ class TaskDetailView extends WatchUi.View {
         // Tytuł (do 3 linii)
         var tf = Graphics.FONT_SMALL;
         var th = dc.getFontHeight(tf);
-        var tl = wrapText(dc, title, tf, maxW);
+        var tl = wrapText(dc, title, tf, maxW, 3);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < tl.size() && i < 3; i++) {
             dc.drawText(cx, y, tf, tl[i], Graphics.TEXT_JUSTIFY_CENTER);
@@ -41,17 +41,14 @@ class TaskDetailView extends WatchUi.View {
         // Notatka (tyle linii, ile się zmieści)
         var nf = Graphics.FONT_XTINY;
         var nh = dc.getFontHeight(nf);
-        var nl = wrapText(dc, note, nf, maxW);
+        var noteLines = ((bottom - y) / nh).toNumber();
+        var nl = wrapText(dc, note, nf, maxW, noteLines);
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         for (var j = 0; j < nl.size(); j++) {
             if (y + nh > bottom) {
                 break;
             }
-            var line = nl[j];
-            if (y + 2 * nh > bottom && j < nl.size() - 1) {
-                line = line + "...";
-            }
-            dc.drawText(cx, y, nf, line, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, y, nf, nl[j], Graphics.TEXT_JUSTIFY_CENTER);
             y += nh;
         }
 
@@ -61,31 +58,84 @@ class TaskDetailView extends WatchUi.View {
 
         // Podpowiedź
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        var hint = WatchUi.loadResource(Rez.Strings.Hint) as String;
         dc.drawText(cx, (h * 0.84).toNumber(), Graphics.FONT_XTINY,
-            WatchUi.loadResource(Rez.Strings.Hint) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            fitText(dc, hint, Graphics.FONT_XTINY, w * 0.9), Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Zawijanie tekstu po słowach
-    private function wrapText(dc as Dc, text as String, font, maxW as Number) as Array<String> {
+    private function wrapText(dc as Dc, text as String, font, maxW as Number, maxLines as Number) as Array<String> {
         var lines = [] as Array<String>;
+        if (maxW <= 0 || maxLines <= 0) {
+            return lines;
+        }
         var words = splitWords(text);
         var cur = "";
+        var truncated = false;
         for (var i = 0; i < words.size(); i++) {
             var word = words[i];
+            if (dc.getTextWidthInPixels(word, font) > maxW) {
+                if (cur.length() > 0) {
+                    lines.add(cur);
+                    cur = "";
+                    if (lines.size() >= maxLines) {
+                        truncated = true;
+                        break;
+                    }
+                }
+                lines.add(fitText(dc, word, font, maxW));
+                if (i < words.size() - 1 || lines.size() >= maxLines) {
+                    truncated = true;
+                    break;
+                }
+                continue;
+            }
             var test = (cur.length() == 0) ? word : (cur + " " + word);
             if (dc.getTextWidthInPixels(test, font) <= maxW) {
                 cur = test;
             } else {
                 if (cur.length() > 0) {
                     lines.add(cur);
+                    if (lines.size() >= maxLines) {
+                        truncated = true;
+                        break;
+                    }
                 }
                 cur = word;
             }
         }
-        if (cur.length() > 0) {
+        if (cur.length() > 0 && lines.size() < maxLines) {
             lines.add(cur);
+        } else if (cur.length() > 0) {
+            truncated = true;
+        }
+        if (truncated && lines.size() > 0) {
+            var last = lines[lines.size() - 1] as String;
+            lines[lines.size() - 1] = fitText(dc, last + "...", font, maxW);
         }
         return lines;
+    }
+
+    private function fitText(dc as Dc, text as String, font, maxW as Number) as String {
+        if (maxW <= 0 || text.length() == 0) {
+            return "";
+        }
+        if (dc.getTextWidthInPixels(text, font) <= maxW) {
+            return text;
+        }
+        var suffix = "...";
+        if (dc.getTextWidthInPixels(suffix, font) > maxW) {
+            suffix = "";
+        }
+        var end = text.length();
+        while (end > 0) {
+            end--;
+            var candidate = text.substring(0, end) + suffix;
+            if (dc.getTextWidthInPixels(candidate, font) <= maxW) {
+                return candidate;
+            }
+        }
+        return suffix;
     }
 
     private function splitWords(text as String) as Array<String> {

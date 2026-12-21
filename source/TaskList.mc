@@ -13,7 +13,7 @@ module TaskList {
             var v = Application.Properties.getValue("task" + i);
             if (v != null && v instanceof String) {
                 var title = v as String;
-                if (title.length() > 0) {
+                if (hasContent(title)) {
                     var note = "";
                     var n = Application.Properties.getValue("note" + i);
                     if (n != null && n instanceof String) {
@@ -24,6 +24,17 @@ module TaskList {
             }
         }
         return out;
+    }
+
+    function hasContent(text as String) as Boolean {
+        for (var i = 0; i < text.length(); i++) {
+            var character = text.substring(i, i + 1);
+            if (!character.equals(" ") && !character.equals("\t") &&
+                !character.equals("\n") && !character.equals("\r")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     function isDone(title as String) as Boolean {
