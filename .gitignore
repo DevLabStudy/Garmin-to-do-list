@@ -1,0 +1,8 @@
+bin/
+*.prg
+*.iq
+*.prg.debug.xml
+*-settings.json
+*.der
+*.log
+.vscode/

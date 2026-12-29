@@ -1,35 +1,48 @@
-# Tasks – a simple to-do list for your Garmin watch
+# Tasks — Lista zadań dla zegarków Garmin
 
-Keep your tasks on your wrist. Tasks shows your to-do list at a glance, lets you open any task to read its full name and notes, and mark it as done with a tap.
+> **Wersja testowa (`v1.0.0-beta`)** — pierwsze publiczne wydanie testowe. Jeśli znajdziesz błąd lub masz uwagi dotyczące wyglądu/działania na swoim zegarku, zgłoś je w zakładce **Issues**.
 
-## Features
+Prosta, szybka i czytelna lista zadań (*To-Do List*) bezpośrednio na nadgarstku. Pozwala przeglądać zadania, sprawdzać ich pełny opis z notatkami oraz odhaczać ukończone pozycje jednym kliknięciem.
 
-- Clean task list that is easy to read on your watch
-- Tap a task to see its full name and an optional note
-- Mark tasks as done (or undo it) with a tap or the Select button
-- Clear all completed tasks with one tap
-- Up to 10 tasks, each with an optional note
-- Works with touch and button watches
+## Funkcje
 
-## How to add tasks
+- Przejrzysta lista zadań dopasowana do ekranów zegarków (w tym 1-bitowych ekranów **Instinct 2 / 2S** oraz kolorowych **Fenix / Forerunner / Venu**)
+- Podgląd pełnej nazwy zadania oraz opcjonalnej notatki
+- Oznaczanie zadań jako ukończone (lub cofanie) dotykiem albo przyciskiem **Select**
+- Dodawanie nowych zadań bezpośrednio z zegarka (**Add task**) lub z poziomu ustawień w aplikacji Garmin Connect / Connect IQ
+- Usuwanie pojedynczych zadań (przytrzymanie na ekranie szczegółów) oraz szybkie czyszczenie ukończonych (**Clear done**)
+- Do 10 zadań z własnymi notatkami, zapisywanych lokalnie na urządzeniu
+- Ostre, wektorowe ikony `LauncherIcon` (w tym dedykowana kontrastowa ikona czarno-biała dla serii Instinct)
 
-Open the Tasks app, select **Add task**, and enter the title using the watch keyboard or text picker.
-Tasks can also be prepared on the phone through the app settings: open Garmin Connect or Connect IQ,
-then go to your watch > Connect IQ apps > Tasks > Settings and edit the Task fields.
+## Obsługiwane zegarki
 
-Done marks and newly added tasks are stored on the watch. Hold a task on the details screen to delete it.
-**Clear done** removes all completed tasks.
+Aplikacja wspiera ponad 130 modeli zegarków Garmin (wyłącznie zegarki — bez liczników rowerowych i ręcznych GPS), w tym m.in.:
+- **Instinct**: Instinct 2, Instinct 2S / Solar, Instinct 2X, Instinct 3, Instinct E, Instinct Crossover
+- **Fenix**: cała seria Fenix 5 (`fenix5`, `fenix5s`, `fenix5x`, `plus`), Fenix 6, Fenix 7, Fenix 8, Fenix 9, Fenix E
+- **Forerunner**: 55, 165, 170, 245, 255, 265, 570, 645, 745, 935, 945, 955, 965, 970
+- **Venu / Vivoactive / MARQ / Epix / Descent / Approach / D2 / Enduro**
 
-## Free to use
+## Instalacja wersji testowej (Sideload `.prg`)
 
-Tasks is free. If you find it useful and want to support its development, you can do so on Patreon: patreon.com/devstudylab
+1. Pobierz plik `.prg` (np. `Tasks_instinct2s.prg` dla Instinct 2S) z sekcji **Releases**.
+2. Podłącz zegarek Garmin kablem USB do komputera.
+3. Skopiuj plik `.prg` do katalogu `GARMIN/APPS/` w pamięci zegarka.
+4. Odłącz zegarek bezpiecznie od komputera — aplikacja **Tasks** pojawi się na liście aplikacji.
 
-## Feedback
+> **Paczka `.iq`**: w wydaniu załączony jest również plik `Garmin-to-do-list.iq` przeznaczony do dystrybucji przez Garmin Connect IQ Store.
 
-Found a bug or have an idea? Use the "Contact Developer" link on this page. I read every message.
+## Budowanie ze źródeł (`monkeyc`)
 
----
+Wymagany jest **Garmin Connect IQ SDK** oraz własny klucz deweloperski (`developer_key.der`):
 
-## What's new (test version)
+```bash
+# Pojedynczy zegarek (np. Instinct 2S)
+monkeyc -d instinct2s -f monkey.jungle -o bin/Tasks_instinct2s.prg -y D:/developer_key -w
 
-First public test version. Task list with details screen and notes, mark as done, clear completed. Feedback is very welcome!
+# Paczka sklepowo-wydaniowa (.iq) dla wszystkich obsługiwanych zegarków
+monkeyc -e -r -f monkey.jungle -o bin/Garmin-to-do-list.iq -y D:/developer_key -w
+```
+
+## Licencja
+
+Copyright © 2026 **DevLabStudy**. Wszelkie prawa zastrzeżone (*All Rights Reserved* — szczegóły w pliku [LICENSE](LICENSE)).
