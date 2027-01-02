@@ -16,7 +16,7 @@ Prosta, szybka i czytelna lista zadań (*To-Do List*) bezpośrednio na nadgarstk
 
 ## Obsługiwane zegarki
 
-Aplikacja wspiera ponad 130 modeli zegarków Garmin (wyłącznie zegarki — bez liczników rowerowych i ręcznych GPS), w tym m.in.:
+Aplikacja wspiera 130 modeli zegarków Garmin (wyłącznie zegarki — bez liczników rowerowych i ręcznych GPS), w tym m.in.:
 - **Instinct**: Instinct 2, Instinct 2S / Solar, Instinct 2X, Instinct 3, Instinct E, Instinct Crossover
 - **Fenix**: cała seria Fenix 5 (`fenix5`, `fenix5s`, `fenix5x`, `plus`), Fenix 6, Fenix 7, Fenix 8, Fenix 9, Fenix E
 - **Forerunner**: 55, 165, 170, 245, 255, 265, 570, 645, 745, 935, 945, 955, 965, 970

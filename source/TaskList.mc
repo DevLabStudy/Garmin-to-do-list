@@ -26,10 +26,10 @@ module TaskList {
                     }
                     var oldDone = Application.Storage.getValue("done_" + title);
                     out.add({
-                        :id => "seed" + i,
-                        :title => title,
-                        :note => note,
-                        :done => (oldDone instanceof Boolean && oldDone)
+                        "id" => "seed" + i,
+                        "title" => title,
+                        "note" => note,
+                        "done" => (oldDone instanceof Boolean && oldDone)
                     });
                 }
             }
@@ -39,7 +39,21 @@ module TaskList {
     }
 
     function saveTasks(tasks as Array<Dictionary>) as Void {
-        Application.Storage.setValue(STORAGE_TASKS, tasks as Array<Application.Storage.ValueType>);
+        var serializable = [] as Array<Application.Storage.ValueType>;
+        for (var i = 0; i < tasks.size(); i++) {
+            var task = tasks[i];
+            var id = (task["id"] instanceof String) ? (task["id"] as String) : "";
+            var title = (task["title"] instanceof String) ? (task["title"] as String) : "";
+            var note = (task["note"] instanceof String) ? (task["note"] as String) : "";
+            var done = isTaskDone(task);
+            serializable.add({
+                "id" => id,
+                "title" => title,
+                "note" => note,
+                "done" => done
+            });
+        }
+        Application.Storage.setValue(STORAGE_TASKS, serializable);
     }
 
     function addTask(title as String) as Void {
@@ -53,7 +67,7 @@ module TaskList {
             next++;
             id = "custom" + next;
         }
-        tasks.add({ :id => id, :title => title, :note => "", :done => false });
+        tasks.add({ "id" => id, "title" => title, "note" => "", "done" => false });
         saveTasks(tasks);
     }
 
@@ -69,7 +83,8 @@ module TaskList {
     function findTaskIndex(tasks as Array<Dictionary>, id as String) as Number {
         for (var i = 0; i < tasks.size(); i++) {
             var task = tasks[i];
-            if ((task[:id] as String).equals(id)) {
+            var taskId = task["id"];
+            if (taskId instanceof String && (taskId as String).equals(id)) {
                 return i;
             }
         }
@@ -82,7 +97,7 @@ module TaskList {
 
         for (var i = 0; i < tasks.size(); i++) {
             var task = tasks[i];
-            var idValue = task[:id];
+            var idValue = task["id"];
             if (!(idValue instanceof String)) {
                 continue;
             }
@@ -108,7 +123,7 @@ module TaskList {
                         var old = tasks[oldIndex];
                         oldDone = isTaskDone(old);
                     }
-                    keep.add({ :id => "seed" + j, :title => title, :note => note, :done => oldDone });
+                    keep.add({ "id" => "seed" + j, "title" => title, "note" => note, "done" => oldDone });
                 }
             }
         }
@@ -127,26 +142,21 @@ module TaskList {
         return false;
     }
 
-    function isDone(title as String) as Boolean {
+    function isDone(id as String) as Boolean {
         var tasks = readTasks();
-        for (var i = 0; i < tasks.size(); i++) {
-            var task = tasks[i];
-            if ((task[:title] as String).equals(title)) {
-                return isTaskDone(task);
-            }
+        var index = findTaskIndex(tasks, id);
+        if (index >= 0) {
+            return isTaskDone(tasks[index]);
         }
         return false;
     }
 
-    function setDone(title as String, done as Boolean) as Void {
+    function setDone(id as String, done as Boolean) as Void {
         var tasks = readTasks();
-        for (var i = 0; i < tasks.size(); i++) {
-            var task = tasks[i];
-            if ((task[:title] as String).equals(title)) {
-                task[:done] = done;
-                saveTasks(tasks);
-                return;
-            }
+        var index = findTaskIndex(tasks, id);
+        if (index >= 0) {
+            tasks[index]["done"] = done;
+            saveTasks(tasks);
         }
     }
 
@@ -161,35 +171,48 @@ module TaskList {
         var menu = new WatchUi.Menu2({ :title => WatchUi.loadResource(Rez.Strings.AppName) as String });
         var tasks = readTasks();
 
-        menu.addItem(new WatchUi.MenuItem(
-            WatchUi.loadResource(Rez.Strings.AddTask) as String,
-            WatchUi.loadResource(Rez.Strings.AddHint) as String,
-            :add,
-            {}
-        ));
+        if (WatchUi has :TextPicker) {
+            menu.addItem(new WatchUi.MenuItem(
+                WatchUi.loadResource(Rez.Strings.AddTask) as String,
+                WatchUi.loadResource(Rez.Strings.AddHint) as String,
+                :add,
+                {}
+            ));
+        }
 
         if (tasks.size() == 0) {
             menu.addItem(new WatchUi.MenuItem(
                 WatchUi.loadResource(Rez.Strings.Empty) as String,
-                null,
+                WatchUi.loadResource(Rez.Strings.EmptyHint) as String,
                 :empty,
                 {}
             ));
         } else {
             for (var i = 0; i < tasks.size(); i++) {
                 var t = tasks[i];
-                var title = t[:title] as String;
-                menu.addItem(new WatchUi.MenuItem(title, statusText(isDone(title)), t, {}));
+                var title = t["title"] as String;
+                menu.addItem(new WatchUi.MenuItem(title, statusText(isTaskDone(t)), t, {}));
             }
         }
 
-        menu.addItem(new WatchUi.MenuItem(
-            WatchUi.loadResource(Rez.Strings.ClearDone) as String,
-            null,
-            :clear,
-            {}
-        ));
+        if (hasDoneTasks(tasks)) {
+            menu.addItem(new WatchUi.MenuItem(
+                WatchUi.loadResource(Rez.Strings.ClearDone) as String,
+                null,
+                :clear,
+                {}
+            ));
+        }
         return menu;
+    }
+
+    function hasDoneTasks(tasks as Array<Dictionary>) as Boolean {
+        for (var i = 0; i < tasks.size(); i++) {
+            if (isTaskDone(tasks[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     function clearDone() as Void {
@@ -205,7 +228,7 @@ module TaskList {
     }
 
     function isTaskDone(task as Dictionary) as Boolean {
-        var value = task[:done];
+        var value = task["done"];
         return value instanceof Boolean ? value : false;
     }
 }

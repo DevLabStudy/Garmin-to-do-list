@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 // Ekran szczegółów: pełna nazwa zadania, notatka, status
@@ -15,14 +16,48 @@ class TaskDetailView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
+        var settings = System.getDeviceSettings();
+        var isSemiOctagon = (System has :SCREEN_SHAPE_SEMI_OCTAGON) &&
+            (settings.screenShape == System.SCREEN_SHAPE_SEMI_OCTAGON);
+        var isMonochrome = isSemiOctagon || (w <= 176);
+
+        var subX = w;
+        var subBottom = 0;
+        if (WatchUi has :getSubscreen) {
+            var sub = WatchUi.getSubscreen();
+            if (sub != null) {
+                subX = sub.x;
+                subBottom = sub.y + sub.height;
+            }
+        } else if (isSemiOctagon) {
+            subX = (w * 0.58).toNumber();
+            subBottom = (h * 0.38).toNumber();
+        }
+
         var cx = (w / 2).toNumber();
         var maxW = (w * 0.66).toNumber();
-        var bottom = (h * 0.62).toNumber();
-        var y = (h * 0.16).toNumber();
+        var titleCx = cx;
+        var titleMaxW = maxW;
+        if (subBottom > 0) {
+            var leftMargin = (w * 0.06).toNumber();
+            var availW = subX - leftMargin - 4;
+            if (availW > 0 && availW < maxW) {
+                titleMaxW = availW;
+                titleCx = leftMargin + (titleMaxW / 2).toNumber();
+            }
+        }
 
-        var title = _task[:title] as String;
-        var note = _task[:note] as String;
-        var done = TaskList.isDone(title);
+        var bottom = (h * 0.62).toNumber();
+        var y = (subBottom > 0 ? (h * 0.12) : (h * 0.16)).toNumber();
+
+        var id = _task["id"] as String;
+        var title = _task["title"] as String;
+        var note = (_task["note"] instanceof String) ? (_task["note"] as String) : "";
+        var done = TaskList.isDone(id);
+
+        var noteColor = isMonochrome ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY;
+        var statusColor = isMonochrome ? Graphics.COLOR_WHITE : (done ? Graphics.COLOR_GREEN : Graphics.COLOR_ORANGE);
+        var hintColor = isMonochrome ? Graphics.COLOR_WHITE : Graphics.COLOR_DK_GRAY;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
@@ -30,20 +65,23 @@ class TaskDetailView extends WatchUi.View {
         // Tytuł (do 3 linii)
         var tf = Graphics.FONT_SMALL;
         var th = dc.getFontHeight(tf);
-        var tl = wrapText(dc, title, tf, maxW, 3);
+        var tl = wrapText(dc, title, tf, titleMaxW, 3);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < tl.size() && i < 3; i++) {
-            dc.drawText(cx, y, tf, tl[i], Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(titleCx, y, tf, tl[i], Graphics.TEXT_JUSTIFY_CENTER);
             y += th;
         }
         y += th / 3;
+        if (subBottom > 0 && y < subBottom + 2) {
+            y = subBottom + 2;
+        }
 
         // Notatka (tyle linii, ile się zmieści)
         var nf = Graphics.FONT_XTINY;
         var nh = dc.getFontHeight(nf);
         var noteLines = ((bottom - y) / nh).toNumber();
         var nl = wrapText(dc, note, nf, maxW, noteLines);
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(noteColor, Graphics.COLOR_TRANSPARENT);
         for (var j = 0; j < nl.size(); j++) {
             if (y + nh > bottom) {
                 break;
@@ -53,11 +91,11 @@ class TaskDetailView extends WatchUi.View {
         }
 
         // Status
-        dc.setColor(done ? Graphics.COLOR_GREEN : Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, (h * 0.70).toNumber(), Graphics.FONT_SMALL, TaskList.statusText(done), Graphics.TEXT_JUSTIFY_CENTER);
 
         // Podpowiedź
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(hintColor, Graphics.COLOR_TRANSPARENT);
         var hint = WatchUi.loadResource(Rez.Strings.HintDelete) as String;
         dc.drawText(cx, (h * 0.84).toNumber(), Graphics.FONT_XTINY,
             fitText(dc, hint, Graphics.FONT_XTINY, (w * 0.9).toNumber()), Graphics.TEXT_JUSTIFY_CENTER);

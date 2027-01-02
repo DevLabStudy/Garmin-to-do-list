@@ -14,9 +14,10 @@ class TaskDetailDelegate extends WatchUi.BehaviorDelegate {
 
     // Stuknięcie (dotyk) lub przycisk Select przełącza stan zadania
     function onSelect() as Boolean {
-        var title = _task[:title] as String;
-        var done = !TaskList.isDone(title);
-        TaskList.setDone(title, done);
+        var id = _task["id"] as String;
+        var done = !TaskList.isDone(id);
+        TaskList.setDone(id, done);
+        _task["done"] = done;
         _item.setSubLabel(TaskList.statusText(done));
         WatchUi.requestUpdate();
         return true;
@@ -28,7 +29,7 @@ class TaskDetailDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onHold(evt as WatchUi.ClickEvent) as Boolean {
-        TaskList.deleteTask(_task[:id] as String);
+        TaskList.deleteTask(_task["id"] as String);
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         WatchUi.switchToView(TaskList.buildMenu(), new TaskMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
         return true;
